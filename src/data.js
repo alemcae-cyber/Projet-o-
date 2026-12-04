@@ -1,6 +1,16 @@
+// Cole aqui o link do Google Forms de feedback (aparece no menu como "Enviar feedback").
+export const LINK_FORMULARIO = '';
+
 // Dados de teste. Com back-end, estas listas vêm da API.
-export const BIM = ['1º bim', '2º bim', '3º bim', '4º bim'];
+// Cada semestre tem 2 unidades; cada unidade tem prova + trabalho. Média mínima: 6,0.
+export const BIM = ['1ª unidade', '2ª unidade', '3ª unidade', '4ª unidade'];
+export const UN = ['1ª un.', '2ª un.', '3ª un.', '4ª un.'];
+export const MEDIA_MINIMA = 6;
 export const DISCIPLINAS = ['Português', 'Matemática', 'Ciências', 'História'];
+export const SEMESTRES = [{ id: '1', nome: '1º semestre', bimestres: [0, 1] }, { id: '2', nome: '2º semestre', bimestres: [2, 3] }];
+// Disciplinas atribuídas à conta demonstrativa do professor. Em produção, vêm do back-end.
+export const DISCIPLINAS_POR_PROFESSOR = { 'professor@escola.pe': ['Português', 'Matemática'] };
+export const disciplinasDoProfessor = (u) => u?.perfil === 'professor' ? (u.disciplinas || DISCIPLINAS_POR_PROFESSOR[u.email] || []) : DISCIPLINAS;
 
 export const ESCOLAS = [
   { id: 'e1', nome: 'E. M. Rosa Silva' },
@@ -18,12 +28,17 @@ export const TURMAS = [
 
 const OFF = [0.3, -0.4, 0.1, 0];
 const lim = (v) => Math.max(0, Math.min(10, Math.round(v * 10) / 10));
-const mk = (n, nome, turmaId, freq, base) => ({
-  id: 's' + n,
-  matricula: `2026-${String(n).padStart(4, '0')}`,
-  nome, turmaId, freq,
-  notas: Object.fromEntries(DISCIPLINAS.map((d, i) => [d, base.map((v) => lim(v + OFF[i]))])),
-});
+const r1n = (n) => Math.round(n * 10) / 10;
+const BASE_AULAS = 40; // aulas já dadas antes dos registros novos (para a frequência acumulada)
+const mk = (n, nome, turmaId, freq, base) => {
+  const det = Object.fromEntries(DISCIPLINAS.map((d, i) => [d, base.map((v) => ({ p: lim(v + OFF[i] + 0.4), t: lim(v + OFF[i] - 0.4) }))]));
+  return {
+    id: 's' + n,
+    matricula: `2026-${String(n).padStart(4, '0')}`,
+    nome, turmaId, freq, freq0: [...freq], det,
+    notas: Object.fromEntries(DISCIPLINAS.map((d) => [d, det[d].map((x) => r1n((x.p + x.t) / 2))])),
+  };
+};
 export const ALUNOS = [
   mk(1, 'Pedro Lima', 't2', [88, 82, 74, 65], [7.1, 6.8, 6.3, 5.8]),
   mk(2, 'Ana Souza', 't1', [96, 95, 97, 96], [8.4, 8.6, 8.8, 9.0]),
@@ -37,10 +52,24 @@ export const ALUNOS = [
   mk(10, 'Davi Moura', 't5', [87, 85, 88, 86], [7.3, 7.5, 7.2, 7.6]),
 ];
 
+// Dias de aula de cada professor (0 = domingo ... 6 = sábado). Em produção, vem do back-end.
+export const HORARIOS = {
+  'professor@escola.pe': [
+    { turmaId: 't1', disc: 'Português', dias: [1, 3] },
+    { turmaId: 't2', disc: 'Português', dias: [2, 4] },
+    { turmaId: 't1', disc: 'Matemática', dias: [2, 5] },
+    { turmaId: 't2', disc: 'Matemática', dias: [1, 3] },
+  ],
+};
+export const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+// Professores cadastrados depois não têm horário fixo: usamos segunda, quarta e sexta.
+export const horarioDoProfessor = (u) => HORARIOS[u.email]
+  || (u.turmaIds || []).flatMap((turmaId) => disciplinasDoProfessor(u).map((disc) => ({ turmaId, disc, dias: [1, 3, 5] })));
+
 export const PERFIS = {
   secretaria: { titulo: 'Secretaria de Educação', desc: 'Acompanhe todas as escolas da rede', curto: 'Secretaria', home: '/painel' },
   coordenacao: { titulo: 'Coordenação escolar', desc: 'Acompanhe os alunos e as turmas da escola', curto: 'Coordenação', home: '/painel' },
-  professor: { titulo: 'Professor', desc: 'Veja suas turmas e envie comunicados', curto: 'Professor', home: '/alunos' },
+  professor: { titulo: 'Professor', desc: 'Lance frequência e notas das suas turmas', curto: 'Professor', home: '/lancar' },
   responsavel: { titulo: 'Responsável', desc: 'Acompanhe o desempenho do seu filho', curto: 'Responsável', home: '/desempenho' },
   aluno: { titulo: 'Aluno', desc: 'Veja suas notas e sua frequência', curto: 'Aluno', home: '/desempenho' },
 };
@@ -49,9 +78,9 @@ export const PERFIS = {
 export const NAV = {
   aluno: [['/desempenho', 'aluno', 'Meu desempenho', 'Início'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
   responsavel: [['/desempenho', 'familia', 'Meu filho', 'Meu filho'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
-  professor: [['/alunos', 'aluno', 'Turmas e alunos', 'Turmas'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
-  coordenacao: [['/painel', 'painel', 'Painel', 'Painel'], ['/alunos', 'aluno', 'Alunos', 'Alunos'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
-  secretaria: [['/painel', 'painel', 'Painel', 'Painel'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
+  professor: [['/lancar', 'painel', 'Lançar frequência e notas', 'Lançar'], ['/alunos', 'aluno', 'Turmas e alunos', 'Turmas'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
+  coordenacao: [['/painel', 'painel', 'Painel', 'Painel'], ['/acompanhamento', 'familia', 'Acompanhamento', 'Casos'], ['/alunos', 'aluno', 'Alunos', 'Alunos'], ['/alertas', 'alerta', 'Alertas', 'Alertas'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
+  secretaria: [['/painel', 'painel', 'Visão da rede', 'Rede'], ['/escolas', 'familia', 'Escolas', 'Escolas'], ['/encaminhamentos', 'aluno', 'Encaminhamentos', 'Casos'], ['/alertas', 'alerta', 'Alertas', 'Alertas'], ['/comunicados', 'avisos', 'Comunicados', 'Avisos']],
 };
 
 // Contas de teste (senha: 123456)
@@ -88,24 +117,116 @@ export const serie = (l) => ({
 export const porDisciplina = (l) =>
   DISCIPLINAS.map((d) => ({ nome: d, media: r1(media(l.flatMap((a) => a.notas[d]))) }));
 
-export function alertas(a) {
-  const m = [], f = a.freq, n = geral(a), k = f.length - 1;
-  if (freqAtual(a) < 75) m.push('Frequência abaixo de 75%');
-  if (f[k] < f[k - 1] - 3) m.push('queda recente de frequência');
-  if (n[k] < n[k - 1] - 0.2) m.push('queda de nota');
+// ---------- regra de atenção ----------
+// O aluno entra em atenção por motivos contínuos: frequência baixa, várias médias de unidade abaixo de 6,0
+// ou média de semestre abaixo de 6,0. É um indicador para análise humana, não uma decisão automática.
+export const mediaUnidade = (a, d, i) => a.notas[d][i];
+export const mediaSemestre = (a, d, sem) => r1(media(SEMESTRES[sem].bimestres.map((i) => a.notas[d][i])));
+export const resultadoSemestre = (v) => (v >= MEDIA_MINIMA ? 'Aprovado' : 'Abaixo da média');
+export function faltasDe(a) {
+  const pres = Math.round((a.freq0[3] * BASE_AULAS) / 100);
+  let f = BASE_AULAS - pres;
+  Object.values(lerPresencas()).forEach((r) => { if (r.reg[a.id] === 'F') f += 1; });
+  return f;
+}
+export function motivos(a) {
+  const m = [];
+  if (freqAtual(a) < 75) m.push(`Frequência de ${freqAtual(a)}% (mínimo de 75%)`);
+  const baixas = [];
+  DISCIPLINAS.forEach((d) => a.notas[d].forEach((v, i) => { if (v < MEDIA_MINIMA && (a.det[d][i].p != null)) baixas.push(`${d} (${UN[i]}: ${v.toFixed(1)})`); }));
+  if (baixas.length >= 2) m.push(`${baixas.length} médias de unidade abaixo de 6,0: ${baixas.slice(0, 4).join(', ')}${baixas.length > 4 ? '…' : ''}`);
+  SEMESTRES.forEach((sem, k) => DISCIPLINAS.forEach((d) => {
+    if (a.det[d][sem.bimestres[0]].p != null && a.det[d][sem.bimestres[1]].p != null && mediaSemestre(a, d, k) < MEDIA_MINIMA) m.push(`Média do ${sem.nome} em ${d}: ${mediaSemestre(a, d, k).toFixed(1)}`);
+  }));
   return m;
 }
-export const textoAlerta = (a) => `${alertas(a).join('; ')}. Recomenda-se que a equipe avalie a situação.`;
+export const alertas = motivos;
+export const textoAlerta = (a) => `${motivos(a).join('; ')}. A coordenação deve avaliar o caso e definir o acompanhamento.`;
 
 export function podeVer(u, a) {
   const t = turmaPorId(a.turmaId);
   if (u.perfil === 'secretaria') return true;
   if (u.perfil === 'coordenacao') return t.escolaId === u.escolaId;
-  if (u.perfil === 'professor') return u.turmaIds.includes(a.turmaId);
+  if (u.perfil === 'professor') return (u.turmaIds || []).includes(a.turmaId);
   return (u.alunoIds || []).includes(a.id);
 }
 export function escolaDoUsuario(u) {
   if (u.escolaId) return u.escolaId;
   const a = alunoPorId((u.alunoIds || [])[0]);
   return a ? turmaPorId(a.turmaId).escolaId : null;
+}
+
+// ---------- lançamento de notas e frequência ----------
+// As alterações ficam no navegador (localStorage). Com back-end, isto vira uma chamada à API.
+const CHAVE = 'edutrack.edicoes';
+const CHAVE_PRES = 'edutrack.presencas';
+const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem storage */ } };
+const lerEdicoes = () => ler(CHAVE);
+export const lerPresencas = () => ler(CHAVE_PRES);
+
+// Frequência acumulada = aulas antigas (base) + aulas registradas por data.
+function recalcularFreq(a) {
+  const pres0 = Math.round((a.freq0[3] * BASE_AULAS) / 100);
+  let total = BASE_AULAS, pres = pres0, novas = 0;
+  Object.values(lerPresencas()).forEach((r) => {
+    if (!r.reg[a.id]) return;
+    novas += 1; total += 1;
+    if (r.reg[a.id] === 'P') pres += 1;
+  });
+  a.freq[3] = novas ? Math.round((100 * pres) / total) : a.freq0[3];
+}
+
+function aplicarEdicoes(ed) {
+  Object.entries(ed).forEach(([id, e]) => {
+    const a = alunoPorId(id);
+    if (!a) return;
+    Object.entries(e.det || {}).forEach(([disc, o]) => Object.entries(o).forEach(([i, v]) => {
+      a.det[disc][i] = v;
+      a.notas[disc][i] = v.p != null && v.t != null ? r1n((v.p + v.t) / 2) : a.notas[disc][i];
+    }));
+  });
+  ALUNOS.forEach(recalcularFreq);
+}
+aplicarEdicoes(lerEdicoes());
+
+// Salva prova e trabalho de uma unidade. notas = { disciplina: { p, t } }
+export function lancarUnidade(alunoId, unidade, notas) {
+  const ed = lerEdicoes();
+  const e = ed[alunoId] || { det: {} };
+  Object.entries(notas).forEach(([disc, v]) => { e.det[disc] = { ...(e.det[disc] || {}), [unidade]: v }; });
+  ed[alunoId] = e;
+  gravar(CHAVE, ed);
+  aplicarEdicoes({ [alunoId]: e });
+}
+
+// Dias de aula (últimos 30 dias, até hoje) em que o professor pode registrar frequência.
+export const dataISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const dataBR = (iso) => iso.split('-').reverse().join('/');
+export function aulasPrevistas(dias) {
+  const r = [];
+  const d = new Date();
+  for (let i = 0; i < 30; i += 1) {
+    if (dias.includes(d.getDay())) r.push(dataISO(d));
+    d.setDate(d.getDate() - 1);
+  }
+  return r;
+}
+export const chavePres = (turmaId, disc, data) => `${turmaId}|${disc}|${data}`;
+export function registrarFrequencia(turmaId, disc, data, reg) {
+  const p = lerPresencas();
+  p[chavePres(turmaId, disc, data)] = { turmaId, disc, data, reg };
+  gravar(CHAVE_PRES, p);
+  ALUNOS.forEach(recalcularFreq);
+}
+export const presencaDe = (turmaId, disc, data) => lerPresencas()[chavePres(turmaId, disc, data)]?.reg || null;
+// Últimas aulas registradas de um aluno (para o aluno e o responsável conferirem as faltas).
+export const registrosDoAluno = (a) => Object.values(lerPresencas())
+  .filter((r) => r.reg[a.id])
+  .sort((x, y) => y.data.localeCompare(x.data))
+  .map((r) => ({ data: r.data, disc: r.disc, status: r.reg[a.id] }));
+
+export function restaurarDados() {
+  ['edutrack.edicoes', 'edutrack.presencas', 'edutrack.planos', 'edutrack.avisos', 'edutrack.notifs', 'edutrack.atencao'].forEach((k) => { try { localStorage.removeItem(k); } catch { /* sem storage */ } });
+  window.location.reload();
 }

@@ -9,6 +9,11 @@ import Painel from './pages/Painel.jsx';
 import Alunos from './pages/Alunos.jsx';
 import Ficha from './pages/Ficha.jsx';
 import Comunicados from './pages/Comunicados.jsx';
+import Lancar from './pages/Lancar.jsx';
+import Acompanhamento from './pages/Acompanhamento.jsx';
+import Alertas from './pages/Alertas.jsx';
+import Escolas from './pages/Escolas.jsx';
+import Encaminhamentos from './pages/Encaminhamentos.jsx';
 import { PERFIS } from './data.js';
 
 function Guarda({ perfis, children }) {
@@ -28,6 +33,11 @@ export function Rotas() {
         <Route path="/painel" element={<Guarda perfis={['coordenacao', 'secretaria']}><Painel /></Guarda>} />
         <Route path="/alunos" element={<Guarda perfis={['coordenacao', 'professor']}><Alunos /></Guarda>} />
         <Route path="/alunos/:id" element={<Guarda perfis={['coordenacao', 'professor']}><Ficha /></Guarda>} />
+        <Route path="/lancar" element={<Guarda perfis={['professor']}><Lancar /></Guarda>} />
+        <Route path="/acompanhamento" element={<Guarda perfis={['coordenacao']}><Acompanhamento /></Guarda>} />
+        <Route path="/alertas" element={<Guarda perfis={['coordenacao', 'secretaria']}><Alertas /></Guarda>} />
+        <Route path="/escolas" element={<Guarda perfis={['secretaria']}><Escolas /></Guarda>} />
+        <Route path="/encaminhamentos" element={<Guarda perfis={['secretaria']}><Encaminhamentos /></Guarda>} />
         <Route path="/comunicados" element={<Comunicados />} />
       </Route>
       <Route path="*" element={<Navigate to={home} replace />} />

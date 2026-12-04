@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
+import { useAvisos } from '../store.jsx';
 import { Campo } from '../ui.jsx';
 import { ALUNOS, TURMAS, alertas, freqAtual, freqMedia, mediaAluno, notaMedia, podeVer, turmaPorId } from '../data.js';
 
@@ -10,7 +11,13 @@ export default function Alunos() {
   const turmas = TURMAS.filter((t) => base.some((a) => a.turmaId === t.id));
   const [turma, setTurma] = useState('todas');
   const [q, setQ] = useState('');
-  const lista = base.filter((a) => (turma === 'todas' || a.turmaId === turma) && a.nome.toLowerCase().includes(q.trim().toLowerCase()));
+  const [ordem, setOrdem] = useState('nome');
+  const [soAtencao, setSoAtencao] = useState(false);
+  useAvisos(); // atualiza a lista quando notas são lançadas
+  const ordens = { nome: (x, y) => x.nome.localeCompare(y.nome), freq: (x, y) => freqAtual(x) - freqAtual(y), media: (x, y) => mediaAluno(x) - mediaAluno(y) };
+  const lista = base
+    .filter((a) => (turma === 'todas' || a.turmaId === turma) && a.nome.toLowerCase().includes(q.trim().toLowerCase()) && (!soAtencao || alertas(a).length > 0))
+    .sort(ordens[ordem]);
 
   return (
     <div className="col">
@@ -28,7 +35,15 @@ export default function Alunos() {
           );
         })}
       </div>
-      <Campo id="busca" rotulo="Buscar aluno" type="search" placeholder="Digite o nome" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="barra-filtros">
+        <Campo id="busca" rotulo="Buscar aluno" type="search" placeholder="Digite o nome" value={q} onChange={(e) => setQ(e.target.value)} />
+        <Campo id="ordem" rotulo="Ordenar por" as="select" value={ordem} onChange={(e) => setOrdem(e.target.value)}>
+          <option value="nome">Nome (A a Z)</option>
+          <option value="freq">Menor frequência</option>
+          <option value="media">Menor média</option>
+        </Campo>
+        <label className="aceite"><input type="checkbox" checked={soAtencao} onChange={(e) => setSoAtencao(e.target.checked)} />Só alunos em atenção</label>
+      </div>
       <p className="suave" aria-live="polite">{lista.length} {lista.length === 1 ? 'aluno' : 'alunos'}</p>
       {lista.length === 0 && <p>Nenhum aluno encontrado. Limpe a busca ou escolha outra turma.</p>}
       <ul className="lista">

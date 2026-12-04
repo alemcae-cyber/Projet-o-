@@ -166,3 +166,43 @@ legend{padding:0;margin-bottom:6px;font-size:16px}
   .passos{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* melhorias */
+.grade-notas{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.plano{border-left:4px solid var(--roxo);background:var(--bg);border-radius:6px;padding:10px 12px;margin-bottom:10px;display:grid;gap:4px}
+.plano small{color:var(--suave)}
+.selo.novo{background:#f3edff;color:var(--roxo2);margin-left:6px;vertical-align:middle}
+.aviso .acoes{margin-top:10px;align-items:center}
+.feedback{display:flex;align-items:center;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--roxo2);font-weight:700;min-height:44px}
+.feedback:hover{background:#f3f0ff}
+.barra-filtros .campo{min-width:180px;flex:1}
+@media print{
+  .nao-imprimir{display:none!important}
+  .app{display:block}
+  body{background:#fff}
+  main{padding:0}
+  .card,.kpi{box-shadow:none}
+}
+
+
+/* Tabelas de boletim: rolagem horizontal em telas pequenas */
+.tabela-responsiva{width:100%;overflow-x:auto}
+.tabela{width:100%;border-collapse:collapse;min-width:460px;font-size:14px}
+.tabela th,.tabela td{padding:11px 12px;border-bottom:1px solid var(--borda);text-align:left}
+.tabela thead th{color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tabela tbody th{font-weight:600}
+.tabela td{text-align:center;font-variant-numeric:tabular-nums}
+
+/* v2: unidades, casos e alertas */
+.contador{background:var(--erro);color:#fff;border-radius:999px;font-size:12px;font-weight:700;padding:1px 7px;margin-left:6px}
+.tabela input{width:84px;min-height:38px;padding:6px 8px}
+.duplo{display:flex;gap:8px}.duplo input{width:100%;min-width:0}
+.titulo-secao{margin:6px 0 0}
+.resultado{margin-top:8px;font-size:14px}
+.linha-topo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.motivos,.historico{margin:4px 0 8px;padding-left:18px}
+.motivos li{color:var(--erro-t);margin:3px 0}.historico li{margin:4px 0;list-style:none;margin-left:-18px}
+.historico small{color:var(--suave);margin-left:6px}
+.caso{margin-bottom:14px}
+.tabela .segmentos{flex-wrap:nowrap}
+@media print{.card .form,.contador{display:none}}

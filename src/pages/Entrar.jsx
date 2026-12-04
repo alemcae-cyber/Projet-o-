@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { Campo, Logo } from '../ui.jsx';
-import { PERFIS } from '../data.js';
+import { PERFIS, USUARIOS_SEED } from '../data.js';
 
 export default function Entrar() {
   const { entrar } = useAuth();
@@ -42,6 +42,11 @@ export default function Entrar() {
           <Campo id="email" rotulo="E-mail" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
           <Campo id="senha" rotulo="Senha" type="password" autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} erro={erro} />
           <button className="btn" type="submit">Entrar</button>
+          {USUARIOS_SEED.filter((u) => u.perfil === perfil).map((u) => (
+            <button key={u.email} type="button" className="btn vazio pequeno" onClick={() => { setEmail(u.email); setSenha(u.senha); setErro(''); }}>
+              Usar conta de teste ({u.email})
+            </button>
+          ))}
           <p className="suave">Não tem conta? <Link to="/cadastro">Cadastre-se</Link></p>
         </form>
       )}

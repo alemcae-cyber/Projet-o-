@@ -6,7 +6,7 @@ import { ESCOLAS, escolaDoUsuario, escolaPorId } from '../data.js';
 
 export default function Comunicados() {
   const { user } = useAuth();
-  const { avisos, publicar } = useAvisos();
+  const { avisos, publicar, excluir } = useAvisos();
   const toast = useToast();
   const minha = escolaDoUsuario(user);
   const pode = ['professor', 'coordenacao', 'secretaria'].includes(user.perfil);
@@ -15,6 +15,13 @@ export default function Comunicados() {
     : [[minha, 'Minha escola']];
   const [f, setF] = useState({ titulo: '', texto: '', alvo: destinos[0][0] });
   const [e, setE] = useState({});
+  const chaveLidos = `edutrack.lidos.${user.email}`;
+  const [lidos, setLidos] = useState(() => { try { return JSON.parse(localStorage.getItem(chaveLidos)) || []; } catch { return []; } });
+  const marcar = (id) => {
+    const n = [...lidos, id];
+    setLidos(n);
+    try { localStorage.setItem(chaveLidos, JSON.stringify(n)); } catch { /* sem storage */ }
+  };
 
   const visiveis = avisos.filter((v) => user.perfil === 'secretaria' || v.alvo === 'todos' || v.alvo === minha);
 
@@ -47,9 +54,16 @@ export default function Comunicados() {
       {visiveis.length === 0 && <p className="suave">Nenhum comunicado por enquanto.</p>}
       {visiveis.map((v) => (
         <article className="card aviso" key={v.id}>
-          <h2>{v.titulo}</h2>
+          <h2>{v.titulo} {!lidos.includes(v.id) && <span className="selo novo">Novo</span>}</h2>
           <p>{v.texto}</p>
           <small>{v.autor} · {v.data} · {v.alvo === 'todos' ? 'Toda a rede' : escolaPorId(v.alvo)?.nome}</small>
+          <div className="acoes">
+            {!lidos.includes(v.id) && <button type="button" className="btn vazio pequeno" onClick={() => marcar(v.id)}>Marcar como lido</button>}
+            {lidos.includes(v.id) && <span className="selo ok">Lido</span>}
+            {pode && v.autor === user.nome && (
+              <button type="button" className="btn vazio pequeno" onClick={() => { if (window.confirm('Apagar este comunicado?')) { excluir(v.id); toast('Comunicado apagado', 'Ele não aparece mais para os destinatários.'); } }}>Apagar</button>
+            )}
+          </div>
         </article>
       ))}
     </div>

@@ -10,6 +10,7 @@ export default function Desempenho() {
   const filhos = (user.alunoIds || []).map(alunoPorId).filter(Boolean);
   const [fid, setFid] = useState(filhos[0]?.id);
   const [escopo, setEscopo] = useState('individual');
+  // Aluno e responsável só podem consultar o estudante vinculado à conta.
   const a = filhos.find((f) => f.id === fid) || filhos[0];
 
   if (!a) {
@@ -25,14 +26,15 @@ export default function Desempenho() {
   const eAluno = user.perfil === 'aluno';
   const turma = turmaPorId(a.turmaId), escola = escolaPorId(turma.escolaId);
   const doTurma = ALUNOS.filter((x) => x.turmaId === a.turmaId);
-  const lista = escopo === 'individual' ? [a] : escopo === 'turma' ? doTurma : ALUNOS;
-  const titulo = { individual: a.nome, turma: `Turma ${turma.nome}`, rede: 'Rede municipal' }[escopo];
+  const escopoSeguro = eAluno || user.perfil === 'responsavel' ? 'individual' : escopo;
+  const lista = escopoSeguro === 'individual' ? [a] : escopoSeguro === 'turma' ? doTurma : ALUNOS;
+  const titulo = { individual: a.nome, turma: `Turma ${turma.nome}`, rede: 'Rede municipal' }[escopoSeguro];
   const sub = {
     individual: `Turma ${turma.nome} · ${escola.nome}`,
     turma: `${escola.nome} · ${doTurma.length} alunos`,
     rede: `${ESCOLAS.length} escolas · ${ALUNOS.length} alunos`,
-  }[escopo];
-  const ranking = escopo === 'rede'
+  }[escopoSeguro];
+  const ranking = escopoSeguro === 'rede'
     ? TURMAS.map((t) => ({ rotulo: `${t.nome} · ${escolaPorId(t.escolaId).nome}`, valor: freqMedia(ALUNOS.filter((x) => x.turmaId === t.id)) }))
     : null;
 
@@ -43,12 +45,12 @@ export default function Desempenho() {
         <p className="suave">{sub}</p>
       </header>
       <div className="barra-filtros">
-        <Segmentos
+        {!(eAluno || user.perfil === 'responsavel') && <Segmentos
           rotulo="O que você quer ver"
           valor={escopo}
           onChange={setEscopo}
-          itens={[['individual', eAluno ? 'Eu' : 'Meu filho'], ['turma', 'Turma'], ['rede', 'Toda a rede']]}
-        />
+          itens={[['individual', 'Estudante'], ['turma', 'Turma'], ['rede', 'Toda a rede']]}
+        />}
         {filhos.length > 1 && (
           <Campo id="filho" rotulo="Filho" as="select" value={fid} onChange={(e) => setFid(e.target.value)}>
             {filhos.map((f) => <option key={f.id} value={f.id}>{f.nome}</option>)}
@@ -57,11 +59,16 @@ export default function Desempenho() {
       </div>
       <Visao
         lista={lista}
-        individual={escopo === 'individual'}
-        turmaLista={doTurma}
+        individual={escopoSeguro === 'individual'}
+        turmaLista={eAluno || user.perfil === 'responsavel' ? null : doTurma}
         ranking={ranking}
         rankingTitulo="Frequência por turma"
-        acao={<Link className="btn vazio" to="/comunicados">Ver comunicados</Link>}
+        acao={(
+          <div className="acoes nao-imprimir">
+            <Link className="btn vazio" to="/comunicados">Ver comunicados</Link>
+            <button type="button" className="btn vazio" onClick={() => window.print()}>Imprimir boletim</button>
+          </div>
+        )}
       />
     </div>
   );
