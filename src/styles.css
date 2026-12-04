@@ -206,3 +206,12 @@ legend{padding:0;margin-bottom:6px;font-size:16px}
 .caso{margin-bottom:14px}
 .tabela .segmentos{flex-wrap:nowrap}
 @media print{.card .form,.contador{display:none}}
+
+.resumo { margin: 0.5rem 0 1rem; }
+.pendente { color: #b45309; font-weight: 600; }
+.selo { display: inline-block; margin-left: 0.35rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #fdecea; color: #b42318; font-size: 0.75rem; font-weight: 600; vertical-align: middle; }
+.motivos-aluno { display: block; margin-top: 0.25rem; max-width: 28rem; opacity: 0.8; }
+.erro-linha { display: block; font-weight: 400; }
+tr.linha-falta { background: rgba(180, 35, 24, 0.08); }
+input.invalido { border-color: #b42318; background: #fdecea; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
