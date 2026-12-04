@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAvisos } from '../store.jsx';
-import { Card, Kpi, Segmentos } from '../ui.jsx';
+import { Cab, Card, Kpi, Segmentos } from '../ui.jsx';
 import { ALUNOS, ESCOLAS, TURMAS, alertas, freqMedia, notaMedia, turmaPorId } from '../data.js';
 import { resumo, statusCaso } from '../resumo.js';
 
@@ -16,7 +16,7 @@ export default function Escolas() {
 
   return (
     <div className="col">
-      <h1>Escolas</h1>
+      <Cab titulo="Escolas" sub="Situação de cada escola: alunos em atenção, acompanhamento e comunicados." />
       <Segmentos rotulo="Escola" valor={id} onChange={setId} itens={ESCOLAS.map((e) => [e.id, e.nome])} />
       <h2>{escola.nome}</h2>
       <div className="kpis">

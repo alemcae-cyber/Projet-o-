@@ -6,6 +6,7 @@ export const LINK_FORMULARIO = '';
 export const BIM = ['1ª unidade', '2ª unidade', '3ª unidade', '4ª unidade'];
 export const UN = ['1ª un.', '2ª un.', '3ª un.', '4ª un.'];
 export const MEDIA_MINIMA = 6;
+export const UNIDADE_ATUAL = 3; // índice da unidade em andamento (4ª unidade, 2º semestre)
 export const DISCIPLINAS = ['Português', 'Matemática', 'Ciências', 'História'];
 export const SEMESTRES = [{ id: '1', nome: '1º semestre', bimestres: [0, 1] }, { id: '2', nome: '2º semestre', bimestres: [2, 3] }];
 // Disciplinas atribuídas à conta demonstrativa do professor. Em produção, vêm do back-end.
@@ -93,9 +94,30 @@ export const USUARIOS_SEED = [
 ];
 
 export const AVISOS_SEED = [
-  { id: 1, titulo: 'Reunião de pais e mestres', texto: 'Dia 12 de novembro, às 18h, na sua escola. Traga o boletim do 3º bimestre.', autor: 'Secretaria de Educação', data: '27/10/2026', alvo: 'todos' },
+  { id: 1, titulo: 'Reunião de pais e mestres', texto: 'Dia 12 de novembro, às 18h, na sua escola. Traga o boletim da 3ª unidade.', autor: 'Secretaria de Educação', data: '27/10/2026', alvo: 'todos' },
   { id: 2, titulo: 'Reforço de Matemática', texto: 'Aulas de reforço às terças e quintas, das 14h às 15h, para o 6º e o 7º ano.', autor: 'Coordenação', data: '22/10/2026', alvo: 'e1' },
-  { id: 3, titulo: 'Entrega de boletins', texto: 'Os boletins do 3º bimestre já estão disponíveis na secretaria da escola.', autor: 'Coordenação', data: '15/10/2026', alvo: 'e1' },
+  { id: 3, titulo: 'Entrega de boletins', texto: 'Os boletins da 3ª unidade já estão disponíveis na secretaria da escola.', autor: 'Coordenação', data: '15/10/2026', alvo: 'e1' },
+];
+
+// Exemplos já em andamento, para a Coordenação e a Secretaria não começarem vazias.
+export const PLANOS_SEED = {
+  s1: [{
+    id: 101, criadoEm: '01/12/2026', autor: 'Coordenação', status: 'Em andamento', encaminhado: false, parecer: null, justificativa: '',
+    motivos: ['Frequência de 65% (mínimo de 75%)', '3 médias de unidade abaixo de 6,0 na 4ª unidade'],
+    acao: 'Conversa com a família e reforço escolar às terças e quintas.', responsavel: 'Coordenação pedagógica', prazo: '2026-12-18',
+    historico: [{ id: 1, data: '01/12/2026', texto: 'Plano criado.', autor: 'Coordenação' }, { id: 2, data: '02/12/2026', texto: 'Família contatada por telefone; reunião marcada para o dia 10.', autor: 'Coordenação' }],
+  }],
+  s3: [{
+    id: 102, criadoEm: '25/11/2026', autor: 'Coordenação', status: 'Em andamento', encaminhado: true,
+    justificativa: 'Frequência em queda contínua e a família não respondeu aos contatos da escola.',
+    parecer: { status: 'Em análise', texto: 'Caso recebido. Será feita visita à família.', data: '30/11/2026' },
+    motivos: ['Frequência de 68% (mínimo de 75%)'],
+    acao: 'Acompanhamento semanal da frequência e contato com a família.', responsavel: 'Coordenação pedagógica', prazo: '2026-12-15',
+    historico: [{ id: 1, data: '25/11/2026', texto: 'Plano criado.', autor: 'Coordenação' }, { id: 2, data: '28/11/2026', texto: 'Encaminhado à Secretaria de Educação: família sem retorno.', autor: 'Coordenação' }, { id: 3, data: '30/11/2026', texto: 'Secretaria (Em análise): caso recebido, visita à família prevista.', autor: 'Secretaria de Educação' }],
+  }],
+};
+export const NOTIFS_SEED = [
+  { id: 'seed1', para: 'secretaria', tipo: 'encaminhamento', alunoId: 's3', texto: 'Carla Mendes foi encaminhada pela coordenação para análise da Secretaria. Justificativa: frequência em queda contínua e a família não respondeu aos contatos da escola.', data: '28/11/2026', lida: false },
 ];
 
 // ---------- consultas ----------

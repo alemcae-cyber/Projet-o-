@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { useAvisos } from '../store.jsx';
-import { Campo } from '../ui.jsx';
+import { Cab, Campo } from '../ui.jsx';
 import { ALUNOS, TURMAS, alertas, freqAtual, freqMedia, mediaAluno, notaMedia, podeVer, turmaPorId } from '../data.js';
 
 export default function Alunos() {
@@ -21,7 +21,7 @@ export default function Alunos() {
 
   return (
     <div className="col">
-      <h1>{user.perfil === 'professor' ? 'Turmas e alunos' : 'Alunos'}</h1>
+      <Cab titulo={user.perfil === 'professor' ? 'Turmas e alunos' : 'Alunos'} sub={user.perfil === 'professor' ? 'Suas turmas. Abra um aluno para ver notas e frequência.' : 'Alunos da escola. Abra um aluno para ver o desempenho e o plano de acompanhamento.'} />
       <div className="turmas" role="group" aria-label="Filtrar por turma">
         <button type="button" aria-pressed={turma === 'todas'} onClick={() => setTurma('todas')}>
           <b>Todas</b><small>Freq. {freqMedia(base)}% · Média {notaMedia(base).toFixed(1)}</small>

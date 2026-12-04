@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { useAvisos, useToast } from '../store.jsx';
+import { Cab } from '../ui.jsx';
 
 export default function Alertas() {
   const { user } = useAuth();
@@ -13,8 +14,7 @@ export default function Alertas() {
 
   return (
     <div className="col">
-      <h1>Alertas</h1>
-      <p className="suave">{rede ? 'Avisos de casos encaminhados pelas coordenações.' : 'Avisos quando um aluno entra em atenção e respostas da Secretaria.'}</p>
+      <Cab titulo="Alertas" sub={rede ? 'Avisos de casos encaminhados pelas coordenações.' : 'Avisos quando um aluno entra em atenção e respostas da Secretaria.'} />
       {novas > 0 && <button type="button" className="btn vazio pequeno" onClick={() => { marcarLidas(user); toast('Alertas lidos', 'Todos os alertas foram marcados como lidos.'); }}>Marcar {novas} como lido(s)</button>}
       {lista.length === 0 && <p className="suave">Nenhum alerta por enquanto.</p>}
       {lista.map((n) => (

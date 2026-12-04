@@ -38,7 +38,8 @@ Para testar o cadastro de aluno ou responsável, use uma matrícula de `src/data
 
 ## Funcionalidades por perfil
 
-- **Professor:** tela *Lançar* (frequência por data de aula e notas por unidade, prova e trabalho, com média e resultado na hora); turmas e alunos; comunicados.
+- **Só o professor lança notas e frequência.** A coordenação e a secretaria apenas consultam e acompanham.
+- **Professor:** tela *Lançar* (frequência por data de aula e notas por unidade, prova e trabalho, com média e resultado na hora; a unidade atual aparece primeiro e as anteriores ficam em "Ver unidades anteriores"); turmas e alunos; comunicados.
 - **Aluno e responsável:** notas por disciplina e por unidade (prova, trabalho, média), resultado de cada semestre, frequência, faltas e últimas aulas; o responsável só vê o filho vinculado.
 - **Coordenação:** painel com alunos em atenção, planos (sem plano, em andamento, concluídos, encaminhados), aba *Acompanhamento* (casos), *Alertas* e ficha do aluno com relatório, plano e histórico de intervenções; comunicados.
 - **Secretaria:** visão da rede, *Escolas* (por escola: alunos, atenção, acompanhamento, comunicados), *Encaminhamentos* (parecer) e *Alertas*; comunicados.

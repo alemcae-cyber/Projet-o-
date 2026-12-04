@@ -1,7 +1,9 @@
-﻿import { Alerta, Barra, Card, Kpi, LineChart } from '../ui.jsx';
-import { ALUNOS, MEDIA_MINIMA, SEMESTRES, DISCIPLINAS, UN, alertas, dataBR, faltasDe, freqAtual, freqMedia, mediaSemestre, notaMedia, porDisciplina, registrosDoAluno, serie, textoAlerta } from '../data.js';
+import { useState } from 'react';
+import { Alerta, Barra, Card, Kpi, LineChart } from '../ui.jsx';
+import { ALUNOS, MEDIA_MINIMA, SEMESTRES, DISCIPLINAS, BIM, UN, UNIDADE_ATUAL, alertas, dataBR, faltasDe, freqAtual, freqMedia, mediaSemestre, notaMedia, porDisciplina, registrosDoAluno, serie, textoAlerta } from '../data.js';
 
 export default function Visao({ lista, individual, turmaLista, ranking, rankingTitulo, acao }) {
+  const [anteriores, setAnteriores] = useState(false);
   const s = serie(lista);
   const fm = freqMedia(lista), nm = notaMedia(lista);
   const aten = lista.filter((a) => alertas(a).length).length;
@@ -12,6 +14,9 @@ export default function Visao({ lista, individual, turmaLista, ranking, rankingT
 
   return (
     <>
+      {individual && (al.length
+        ? <Alerta titulo="Alerta pedagógico">{textoAlerta(lista[0])}</Alerta>
+        : <Alerta tom="ok" titulo="Tudo em dia">Frequência e notas estão dentro do esperado.</Alerta>)}
       <div className="kpis">
         <Kpi rotulo="Frequência" valor={`${fm}%`} tom={fm < 75 ? 'ruim' : ''} dica={fm < 75 ? 'Abaixo do mínimo de 75%' : ''} />
         <Kpi rotulo="Média" valor={nm.toFixed(1)} />
@@ -33,37 +38,59 @@ export default function Visao({ lista, individual, turmaLista, ranking, rankingT
 
       {individual && (
         <>
-          <h2 className="titulo-secao">Notas por unidade</h2>
-          <div className="duas">
-            {DISCIPLINAS.map((d) => {
-              const a = lista[0];
-              return (
-                <Card key={d} titulo={d}>
+          <Card titulo={`${BIM[UNIDADE_ATUAL]} (atual)`} className="destaque">
+            <div className="tabela-responsiva">
+              <table className="tabela">
+                <thead><tr><th>Disciplina</th><th>Prova</th><th>Trabalho</th><th>Média da unidade</th><th>Média do semestre</th></tr></thead>
+                <tbody>
+                  {DISCIPLINAS.map((d) => {
+                    const a = lista[0], x = a.det[d][UNIDADE_ATUAL], m = a.notas[d][UNIDADE_ATUAL], ms = mediaSemestre(a, d, Math.floor(UNIDADE_ATUAL / 2));
+                    return (
+                      <tr key={d}>
+                        <th scope="row">{d}</th><td>{x.p?.toFixed(1)}</td><td>{x.t?.toFixed(1)}</td>
+                        <td><span className={`selo ${m < MEDIA_MINIMA ? 'ruim' : 'ok'}`}>{m.toFixed(1)}</span></td>
+                        <td><span className={`selo ${ms < MEDIA_MINIMA ? 'ruim' : 'ok'}`}>{ms.toFixed(1)} · {ms >= MEDIA_MINIMA ? 'Aprovado' : 'Abaixo da média'}</span></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="nota">Média da unidade = (prova + trabalho) ÷ 2. Média do semestre = média das duas unidades. Média mínima: 6,0.</p>
+          </Card>
+          <button type="button" className="btn vazio nao-imprimir" aria-expanded={anteriores} onClick={() => setAnteriores(!anteriores)}>{anteriores ? 'Esconder unidades anteriores' : 'Ver unidades anteriores'}</button>
+          {anteriores && (
+            <Card titulo="Unidades anteriores">
+              {BIM.slice(0, UNIDADE_ATUAL).map((b, i) => (
+                <div key={b}>
+                  <h3>{b}</h3>
                   <div className="tabela-responsiva">
                     <table className="tabela">
-                      <thead><tr><th>Unidade</th><th>Prova</th><th>Trabalho</th><th>Média</th></tr></thead>
+                      <thead><tr><th>Disciplina</th><th>Prova</th><th>Trabalho</th><th>Média</th></tr></thead>
                       <tbody>
-                        {UN.map((u, i) => {
-                          const x = a.det[d][i], m = a.notas[d][i];
-                          return (
-                            <tr key={u}>
-                              <th scope="row">{i + 1}ª unidade</th>
-                              <td>{x.p?.toFixed(1)}</td><td>{x.t?.toFixed(1)}</td>
-                              <td className={m < MEDIA_MINIMA ? 'ruim' : ''}><strong>{m.toFixed(1)}</strong></td>
-                            </tr>
-                          );
+                        {DISCIPLINAS.map((d) => {
+                          const x = lista[0].det[d][i], m = lista[0].notas[d][i];
+                          return <tr key={d}><th scope="row">{d}</th><td>{x.p?.toFixed(1)}</td><td>{x.t?.toFixed(1)}</td><td className={m < MEDIA_MINIMA ? 'ruim' : ''}><strong>{m.toFixed(1)}</strong></td></tr>;
                         })}
                       </tbody>
                     </table>
                   </div>
-                  {SEMESTRES.map((sem, k) => {
-                    const v = mediaSemestre(a, d, k);
-                    return <p key={sem.id} className="resultado">{sem.nome}: <strong className={v < MEDIA_MINIMA ? 'ruim' : ''}>{v.toFixed(1)}</strong> · {v >= MEDIA_MINIMA ? 'Aprovado' : 'Abaixo da média'}</p>;
-                  })}
-                </Card>
-              );
-            })}
-          </div>
+                </div>
+              ))}
+              <h3>Resultado do {SEMESTRES[0].nome}</h3>
+              <div className="tabela-responsiva">
+                <table className="tabela">
+                  <thead><tr><th>Disciplina</th><th>Média do semestre</th><th>Resultado</th></tr></thead>
+                  <tbody>
+                    {DISCIPLINAS.map((d) => {
+                      const v = mediaSemestre(lista[0], d, 0);
+                      return <tr key={d}><th scope="row">{d}</th><td><strong>{v.toFixed(1)}</strong></td><td><span className={`selo ${v < MEDIA_MINIMA ? 'ruim' : 'ok'}`}>{v >= MEDIA_MINIMA ? 'Aprovado' : 'Abaixo da média'}</span></td></tr>;
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
           <Card titulo="Frequência e faltas">
             <div className="kpis">
               <Kpi rotulo="Frequência" valor={`${freqAtual(lista[0])}%`} tom={freqAtual(lista[0]) < 75 ? 'ruim' : ''} dica={freqAtual(lista[0]) < 75 ? 'Abaixo do mínimo de 75%' : 'Dentro do esperado'} />
@@ -80,14 +107,14 @@ export default function Visao({ lista, individual, turmaLista, ranking, rankingT
         </>
       )}
 
-      <Card titulo="Notas por disciplina">
+      {!individual && <Card titulo="Notas por disciplina">
         {disc.map((d, i) => (
           <Barra key={d.nome} rotulo={d.nome} valor={d.media} max={10} tom={d.media < 6 ? 'ruim' : ''} marca={discT ? discT[i].media : undefined} />
         ))}
         {discT && <p className="nota">O traço escuro marca a média da turma.</p>}
-      </Card>
+      </Card>}
 
-      <Card titulo="Boletim por disciplina e semestre">
+      {!individual && <Card titulo="Boletim por disciplina e semestre">
         <p className="suave">Média do semestre = média das duas unidades. Média mínima: 6,0. Os dados são demonstrativos.</p>
         <div className="tabela-responsiva">
           <table className="tabela">
@@ -102,7 +129,7 @@ export default function Visao({ lista, individual, turmaLista, ranking, rankingT
             })}</tbody>
           </table>
         </div>
-      </Card>
+      </Card>}
 
       {individual && turmaLista && (
         <Card titulo={`${nome1} em relação à turma e à rede`}>
@@ -123,11 +150,7 @@ export default function Visao({ lista, individual, turmaLista, ranking, rankingT
         </Card>
       )}
 
-      {individual ? (
-        al.length
-          ? <Alerta titulo="Alerta pedagógico">{textoAlerta(lista[0])}</Alerta>
-          : <Alerta tom="ok" titulo="Tudo em dia">Frequência e notas estão dentro do esperado.</Alerta>
-      ) : aten ? (
+      {individual ? null : aten ? (
         <Alerta titulo="Sinais de atenção">{`${aten} de ${lista.length} alunos têm frequência abaixo de 75% ou notas em queda.`}</Alerta>
       ) : (
         <Alerta tom="ok" titulo="Tudo em dia">Nenhum aluno com sinal de atenção neste recorte.</Alerta>
@@ -136,5 +159,3 @@ export default function Visao({ lista, individual, turmaLista, ranking, rankingT
     </>
   );
 }
-
-

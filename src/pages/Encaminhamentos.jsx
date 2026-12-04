@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../auth.jsx';
 import { useAvisos, useToast } from '../store.jsx';
-import { Campo, Card, Segmentos } from '../ui.jsx';
+import { Cab, Campo, Card, Segmentos } from '../ui.jsx';
 import { alunoPorId, escolaPorId, turmaPorId } from '../data.js';
 
 function Caso({ alunoId, plano, user }) {
@@ -40,8 +40,7 @@ export default function Encaminhamentos() {
   const vis = casos.filter((c) => filtro === 'todos' || c.plano.parecer?.status === filtro);
   return (
     <div className="col">
-      <h1>Encaminhamentos</h1>
-      <p className="suave">Casos enviados pelas coordenações para análise da Secretaria de Educação.</p>
+      <Cab titulo="Encaminhamentos" sub="Casos enviados pelas coordenações para análise da Secretaria de Educação." />
       <Segmentos rotulo="Filtrar" valor={filtro} onChange={setFiltro} itens={[['todos', 'Todos'], ['Enviado', 'Novos'], ['Em análise', 'Em análise'], ['Resolvido', 'Resolvidos']]} />
       {vis.length === 0 && <p className="suave">Nenhum encaminhamento neste filtro.</p>}
       {vis.map((c) => <Caso key={c.plano.id} {...c} user={user} />)}

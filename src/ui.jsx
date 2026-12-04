@@ -14,6 +14,11 @@ export const Logo = () => (
   </span>
 );
 
+// Cabeçalho padrão de todas as páginas: título + uma linha explicando para que serve a tela.
+export const Cab = ({ titulo, sub, children }) => (
+  <header className="cab"><h1>{titulo}</h1>{sub && <p className="suave">{sub}</p>}{children}</header>
+);
+
 export const Card = ({ titulo, children, className = '' }) => (
   <section className={`card ${className}`}>{titulo && <h2>{titulo}</h2>}{children}</section>
 );

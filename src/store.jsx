@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { ALUNOS, AVISOS_SEED, alunoPorId, lancarUnidade, motivos, registrarFrequencia, turmaPorId } from './data.js';
+import { ALUNOS, AVISOS_SEED, NOTIFS_SEED, PLANOS_SEED, alunoPorId, lancarUnidade, motivos, registrarFrequencia, turmaPorId } from './data.js';
 
 const T = createContext(() => {});
 const A = createContext({});
@@ -16,10 +16,10 @@ export function StoreProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [avisos, setAvisos] = useState(() => ler('edutrack.avisos', AVISOS_SEED));
   const [planos, setPlanos] = useState(() => {
-    const p = ler('edutrack.planos', {});
+    const p = ler('edutrack.planos', PLANOS_SEED);
     return Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v.map(normalizar)]));
   });
-  const [notifs, setNotifs] = useState(() => ler('edutrack.notifs', []));
+  const [notifs, setNotifs] = useState(() => ler('edutrack.notifs', NOTIFS_SEED));
   const [versao, setVersao] = useState(0); // muda quando notas ou frequência são lançadas
   const mostrar = useCallback((titulo, texto) => setToast({ titulo, texto, k: Date.now() }), []);
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../auth.jsx';
 import { useAvisos, useToast } from '../store.jsx';
-import { Campo } from '../ui.jsx';
+import { Cab, Campo } from '../ui.jsx';
 import { ESCOLAS, escolaDoUsuario, escolaPorId } from '../data.js';
 
 export default function Comunicados() {
@@ -39,7 +39,7 @@ export default function Comunicados() {
 
   return (
     <div className="col">
-      <h1>Comunicados</h1>
+      <Cab titulo="Comunicados" sub={pode ? 'Envie recados e consulte os comunicados recebidos.' : 'Recados da escola e da Secretaria de Educação.'} />
       {pode && (
         <form className="card form" onSubmit={enviar} noValidate>
           <h2>Novo comunicado</h2>

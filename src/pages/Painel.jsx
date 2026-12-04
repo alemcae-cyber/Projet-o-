@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
-import { Alerta, Barra, Card, Kpi, LineChart } from '../ui.jsx';
+import { Alerta, Barra, Cab, Card, Kpi, LineChart } from '../ui.jsx';
 import { useAvisos } from '../store.jsx';
 import { resumo } from '../resumo.js';
 import { ALUNOS, ESCOLAS, TURMAS, UN, alertas, escolaPorId, freqAtual, freqMedia, notaMedia, serie, turmaPorId } from '../data.js';
@@ -21,28 +21,26 @@ export default function Painel() {
 
   return (
     <div className="col">
-      <h1>Painel</h1>
-      <div className="banner">
-        <h2>{rede ? 'Olá, Secretaria' : 'Olá, Coordenação'}</h2>
-        <p>Acompanhe frequência e desempenho {rede ? 'da rede' : 'da escola'}.</p>
-      </div>
+      <Cab titulo={rede ? 'Visão da rede' : 'Painel da coordenação'} sub={rede ? 'Indicadores e acompanhamento de todas as escolas.' : `Frequência, desempenho e acompanhamento dos alunos da ${escolaPorId(user.escolaId)?.nome || 'escola'}.`} />
+      {aten.length > 0 && (
+        <Alerta titulo={`${aten.length} aluno(s) em situação de atenção`}>
+          {r.semPlano} ainda sem plano de acompanhamento. <Link to={rede ? '/escolas' : '/acompanhamento'}>{rede ? 'Ver por escola' : 'Abrir os casos'}</Link>
+        </Alerta>
+      )}
+      <h2 className="titulo-secao">Visão geral</h2>
       <div className="kpis">
         <Kpi rotulo="Estudantes" valor={lista.length} />
         <Kpi rotulo="Turmas" valor={turmas.length} />
         <Kpi rotulo="Frequência média" valor={`${fm}%`} tom={fm < 75 ? 'ruim' : ''} />
         <Kpi rotulo="Média das notas" valor={notaMedia(lista).toFixed(1)} />
-        <Kpi rotulo="Em atenção" valor={aten.length} tom={aten.length ? 'ruim' : ''} />
       </div>
-      {aten.length > 0 && (
-        <Alerta titulo={`${aten.length} aluno(s) em situação de atenção`}>
-          {r.semPlano} ainda sem plano de acompanhamento. {rede ? 'Veja o detalhe em Escolas e Encaminhamentos.' : 'Abra a aba Acompanhamento para definir as ações.'}
-        </Alerta>
-      )}
+      <h2 className="titulo-secao">Acompanhamento</h2>
       <div className="kpis">
+        <Kpi rotulo="Em atenção" valor={aten.length} tom={aten.length ? 'ruim' : ''} />
         <Kpi rotulo="Sem plano" valor={r.semPlano} tom={r.semPlano ? 'ruim' : ''} />
-        <Kpi rotulo="Planos em andamento" valor={r.andamento} />
-        <Kpi rotulo="Planos concluídos" valor={r.concluidos} />
-        <Kpi rotulo="Encaminhados à Secretaria" valor={r.encaminhados} />
+        <Kpi rotulo="Em andamento" valor={r.andamento} />
+        <Kpi rotulo="Concluídos" valor={r.concluidos} />
+        <Kpi rotulo="Encaminhados" valor={r.encaminhados} />
       </div>
       {rede && (
         <Card titulo="Situação por escola">

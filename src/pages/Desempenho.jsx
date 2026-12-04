@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
-import { Campo, Segmentos } from '../ui.jsx';
+import { Cab, Campo, Segmentos } from '../ui.jsx';
 import Visao from './Visao.jsx';
 import { ALUNOS, ESCOLAS, TURMAS, alunoPorId, escolaPorId, freqMedia, turmaPorId } from '../data.js';
 
@@ -40,10 +40,7 @@ export default function Desempenho() {
 
   return (
     <div className="col">
-      <header className="cab">
-        <h1>{titulo}</h1>
-        <p className="suave">{sub}</p>
-      </header>
+      <Cab titulo={titulo} sub={sub} />
       <div className="barra-filtros">
         {!(eAluno || user.perfil === 'responsavel') && <Segmentos
           rotulo="O que você quer ver"

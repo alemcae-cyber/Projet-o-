@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { useAvisos } from '../store.jsx';
-import { Card, Kpi } from '../ui.jsx';
+import { Cab, Card, Kpi } from '../ui.jsx';
 import { ALUNOS, alertas, podeVer, turmaPorId } from '../data.js';
 import { resumo, statusCaso } from '../resumo.js';
 
@@ -15,8 +15,7 @@ export default function Acompanhamento() {
 
   return (
     <div className="col">
-      <h1>Acompanhamento</h1>
-      <p className="suave">Alunos em atenção, planos de acompanhamento e encaminhamentos da sua escola.</p>
+      <Cab titulo="Acompanhamento" sub="Alunos em atenção, planos de acompanhamento e encaminhamentos da sua escola." />
       <div className="kpis">
         <Kpi rotulo="Em atenção" valor={r.aten.length} tom={r.aten.length ? 'ruim' : ''} />
         <Kpi rotulo="Sem plano" valor={r.semPlano} tom={r.semPlano ? 'ruim' : ''} />

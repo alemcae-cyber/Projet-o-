@@ -207,11 +207,15 @@ legend{padding:0;margin-bottom:6px;font-size:16px}
 .tabela .segmentos{flex-wrap:nowrap}
 @media print{.card .form,.contador{display:none}}
 
-.resumo { margin: 0.5rem 0 1rem; }
-.pendente { color: #b45309; font-weight: 600; }
-.selo { display: inline-block; margin-left: 0.35rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: #fdecea; color: #b42318; font-size: 0.75rem; font-weight: 600; vertical-align: middle; }
-.motivos-aluno { display: block; margin-top: 0.25rem; max-width: 28rem; opacity: 0.8; }
-.erro-linha { display: block; font-weight: 400; }
-tr.linha-falta { background: rgba(180, 35, 24, 0.08); }
-input.invalido { border-color: #b42318; background: #fdecea; }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* v3: lançamento organizado */
+.card.destaque{border-color:var(--roxo);box-shadow:0 0 0 1px var(--roxo),var(--sombra)}
+.nota-in{width:76px;min-height:40px;padding:6px 8px;text-align:center;font-weight:700}
+.tabela.notas{min-width:620px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chamada .linha{align-items:center}
+.pres{display:inline-flex;border:1px solid var(--borda);border-radius:999px;padding:3px;gap:2px;background:#fff}
+.pres button{font:inherit;font-weight:600;border:0;background:none;color:var(--tinta);cursor:pointer;min-height:36px;padding:4px 14px;border-radius:999px}
+.pres button.p[aria-pressed=true]{background:var(--ok-bg);color:var(--ok)}
+.pres button.f[aria-pressed=true]{background:var(--erro-bg);color:var(--erro-t)}
+.cab .suave{margin:0}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
