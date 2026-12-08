@@ -48,4 +48,10 @@ public class TurmaService {
         long ocupadas = matriculaRepository.countByTurmaIdAndStatus(turmaId, StatusMatricula.ATIVA);
         return turma.getCapacidade() - ocupadas;
     }
+    
+    @Transactional
+    public void excluir(Long id) {
+        buscarPorId(id); // lança 404 se não existir
+        turmaRepository.deleteById(id);
+    }
 }
